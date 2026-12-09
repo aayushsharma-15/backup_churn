@@ -1,0 +1,53 @@
+def recommend_action(row):
+    risk = row['Risk_Level']
+    value = row['Customer_Value']
+    reason = row['Reason']
+
+    if risk == 'High Risk' and value == 'High Value':
+        if reason == 'Price Sensitivity':
+            return 'Manager Call + Loyalty Discount (15%)'
+        elif reason == 'Service Quality Risk':
+            return 'Manager Call + Free TechSupport Upgrade'
+        elif reason == 'Onboarding Risk':
+            return 'Manager Call + Dedicated Onboarding Specialist'
+        else:
+            return 'Manager Call + Personalized Retention Offer'
+
+    elif risk == 'High Risk' and value == 'Medium Value':
+        if reason == 'Onboarding Risk':
+            return 'Priority Email + Onboarding Support Session + Small Discount'
+        elif reason == 'Service Quality Risk':
+            return 'Priority Email + TechSupport Voucher'
+        else:
+            return 'Priority Email + Retention Voucher'
+
+    elif risk == 'High Risk' and value == 'Low Value':
+        return 'Automated Email + Small Voucher'
+
+    elif risk == 'Medium Risk' and value == 'High Value':
+        return 'Personalized Check-in Email + Courtesy Call Offer'
+
+    elif risk == 'Medium Risk' and value == 'Medium Value':
+        if reason == 'Onboarding Risk':
+            return 'Automated Onboarding Tips Email'
+        else:
+            return 'Automated Email + Freebie (1 month add-on)'
+
+    elif risk == 'Medium Risk' and value == 'Low Value':
+        return 'Standard Automated Nurture Email'
+
+    else:  # Low Risk, any value
+        return 'No Action — Monitor Only'
+
+customer_intelligence['Recommended_Action'] = customer_intelligence.apply(recommend_action, axis=1)
+
+print("\nRecommended_Action distribution:")
+print(customer_intelligence['Recommended_Action'].value_counts())
+
+
+# ============================================================
+# Export to a NEW CSV — does NOT touch churn_predictions_and_targets.xlsx
+# ============================================================
+
+retention_targets.to_csv('../outputs/retention_playbook_final.csv', index=False)
+print("\nSaved retention_playbook_final.csv —", retention_targets.shape[0], "rows")
